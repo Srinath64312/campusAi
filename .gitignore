@@ -1,0 +1,11 @@
+.venv/
+.venv313/
+__pycache__/
+*.pyc
+.env
+frontend/node_modules/
+frontend/dist/
+frontend/public/klh_document.pdf
+frontend.zip
+Problem 2 Last_Human_Online_Problem_Statement_and_Rubric.pdf
+chroma/eval_25_raw.json
