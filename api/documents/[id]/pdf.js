@@ -3,6 +3,9 @@ const path = require("path");
 
 module.exports = (req, res) => {
   const candidates = [
+    path.join(__dirname, "..", "..", "_data", "klh_document.pdf"),
+    path.join(process.cwd(), "_data", "klh_document.pdf"),
+    path.join(process.cwd(), "api", "_data", "klh_document.pdf"),
     path.join(process.cwd(), "frontend", "public", "klh_document.pdf"),
     path.join(process.cwd(), "Problem 1 KLH_Document.pdf"),
   ];
@@ -13,5 +16,5 @@ module.exports = (req, res) => {
       return res.status(200).send(fs.readFileSync(p));
     }
   }
-  return res.redirect(302, "/klh_document.pdf");
+  return res.status(404).json({ detail: "KLH_Document.pdf not found on server" });
 };
