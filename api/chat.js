@@ -50,15 +50,25 @@ function keywordOverlap(terms, targetLower) {
   return hits / terms.length;
 }
 
-function retrieve(query, k = 5) {
-  const chunks = loadChunks();
+function retrieve(query, k = 5, docIds = null, customChunks = []) {
+  const baseChunks = loadChunks().map((c) => ({
+    ...c,
+    doc_id: c.doc_id || "klh-y25",
+    doc_name: c.doc_name || "KLH_Document.pdf",
+  }));
+  const allChunks = [...baseChunks, ...(Array.isArray(customChunks) ? customChunks : [])];
+  const filtered =
+    Array.isArray(docIds) && docIds.length
+      ? allChunks.filter((c) => docIds.includes(c.doc_id))
+      : allChunks;
+
   const normQ = query
     .toLowerCase()
     .replace(/unauthorised/g, "unauthorized")
     .replace(/regular semester/g, "credit load per semester");
   const qTerms = [...new Set(tokenize(normQ))];
 
-  const scored = chunks.map((chunk) => {
+  const scored = filtered.map((chunk) => {
     const textLower = chunk.text.toLowerCase();
     const secLower = (chunk.metadata.section_name || "").toLowerCase();
     const lex = keywordOverlap(qTerms, textLower);
@@ -155,11 +165,11 @@ module.exports = async (req, res) => {
     }
 
     const conversationId = body.conversation_id || crypto.randomUUID();
-    const retrieved = retrieve(query, 5);
+    const retrieved = retrieve(query, 5, body.doc_ids || null, body.custom_chunks || []);
     const contextText = retrieved
       .map((item, idx) => {
         const m = item.chunk.metadata;
-        return `--- Passage ${idx + 1} (Section: ${m.section_name} | Page: ${m.page_number} | Type: ${m.content_type}) ---\n${item.chunk.text}`;
+        return `--- Passage ${idx + 1} (Document: ${item.chunk.doc_name || "KLH_Document.pdf"} | Section: ${m.section_name} | Page: ${m.page_number} | Type: ${m.content_type}) ---\n${item.chunk.text}`;
       })
       .join("\n\n");
 
@@ -172,8 +182,8 @@ module.exports = async (req, res) => {
     const citations = retrieved.map((item, idx) => ({
       index: idx + 1,
       chunk_id: item.chunk.id,
-      doc_id: "klh-y25",
-      doc_name: "KLH_Document.pdf",
+      doc_id: item.chunk.doc_id || "klh-y25",
+      doc_name: item.chunk.doc_name || "KLH_Document.pdf",
       page_number: Number(item.chunk.metadata.pdf_page || item.chunk.metadata.page_number || 1),
       excerpt: item.chunk.text.slice(0, 320),
       score: Number(item.score.toFixed(4)),
