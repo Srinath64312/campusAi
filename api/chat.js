@@ -21,9 +21,18 @@ STRICT RULES:
 let cachedChunks = null;
 function loadChunks() {
   if (cachedChunks) return cachedChunks;
-  const p = path.join(process.cwd(), "api", "_data", "chunks.json");
-  cachedChunks = JSON.parse(fs.readFileSync(p, "utf-8"));
-  return cachedChunks;
+  const candidates = [
+    path.join(__dirname, "_data", "chunks.json"),
+    path.join(process.cwd(), "_data", "chunks.json"),
+    path.join(process.cwd(), "api", "_data", "chunks.json"),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) {
+      cachedChunks = JSON.parse(fs.readFileSync(p, "utf-8"));
+      return cachedChunks;
+    }
+  }
+  throw new Error("chunks.json not found");
 }
 
 function tokenize(text) {
