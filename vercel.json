@@ -6,7 +6,8 @@
       "framework": "vite"
     },
     "api": {
-      "root": "api"
+      "root": "api",
+      "entrypoint": "index.js"
     }
   },
   "rewrites": [
