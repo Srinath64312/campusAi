@@ -134,7 +134,7 @@ async function callCloudLlm(messages) {
         body: JSON.stringify({
           model: p.model,
           temperature: 0,
-          max_tokens: 550,
+          max_tokens: 1500,
           messages,
         }),
       });

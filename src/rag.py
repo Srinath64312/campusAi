@@ -186,7 +186,7 @@ def _call_llm(messages: list[dict[str, str]]) -> tuple[str, str]:
             resp = client.chat.completions.create(
                 model=model,
                 temperature=0.0,
-                max_tokens=550,
+                max_tokens=1500,
                 messages=messages,
             )
             if not hasattr(resp, "choices") or not resp.choices:
