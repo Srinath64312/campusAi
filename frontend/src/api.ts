@@ -82,6 +82,9 @@ export async function uploadPdf(file: File): Promise<DocumentItem> {
       .trim();
 
     if (!pageText) continue;
+    // Match printed header page number (e.g. "Y25: B.Tech. - ... 5") when present
+    const headerMatch = pageText.slice(0, 120).match(/\b(\d{1,2})\b(?=\s+[A-Z])/);
+    const printedPage = headerMatch ? Number(headerMatch[1]) : pageNum;
     const step = 800;
     let part = 1;
     for (let i = 0; i < pageText.length; i += step) {
@@ -91,10 +94,10 @@ export async function uploadPdf(file: File): Promise<DocumentItem> {
         id: `${docId}_p${pageNum}_c${part++}`,
         doc_id: docId,
         doc_name: file.name,
-        text: `[Document: ${file.name} | Page: ${pageNum}]\n${slice}`,
+        text: `[Document: ${file.name} | Page: ${printedPage} (PDF p. ${pageNum})]\n${slice}`,
         metadata: {
           section_name: docName,
-          page_number: pageNum,
+          page_number: printedPage,
           pdf_page: pageNum,
           content_type: "text",
         },
